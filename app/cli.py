@@ -1,4 +1,5 @@
 import requests
+BASE_URL = "http://127.0.0.1:5000/api"
 
 # Adding Inventory Item
 def add_inventory():
@@ -48,6 +49,8 @@ def add_inventory():
         print("Connection error:", error)
 
 # Viewing All Inventory
+
+# Viewing All Inventory
 def view_inventory():
 
     print("\n--- INVENTORY LIST ---")
@@ -60,55 +63,67 @@ def view_inventory():
 
         response.raise_for_status()
 
-        items = response.json()
+        data = response.json()
+        items = data.get("items", [])
 
         if not items:
             print("No inventory items found.")
             return
 
         for item in items:
-
             print("-" * 40)
-
             print(f"ID: {item['id']}")
             print(f"Name: {item['name']}")
+            print(f"Category: {item.get('category') or 'N/A'}")
             print(f"Quantity: {item['quantity']}")
-            print(f"Price: KES {item['price']}")
+            print(f"Price: KSh {item['price']:,.2f}")
+            print(f"Description: {item.get('description') or 'N/A'}")
 
     except requests.RequestException as error:
         print("Unable to retrieve inventory:", error)
+
 
 
 # Viewing a Single Inventory Item
-def view_inventory():
+def view_inventory_item():
 
-    print("\n--- INVENTORY LIST ---")
+    print("\n--- VIEW SINGLE INVENTORY ITEM ---")
 
     try:
+        item_id = int(input("Enter inventory item ID: "))
+
         response = requests.get(
-            f"{BASE_URL}/inventory",
+            f"{BASE_URL}/inventory/{item_id}",
             timeout=10
         )
 
-        response.raise_for_status()
-
-        items = response.json()
-
-        if not items:
-            print("No inventory items found.")
+        if response.status_code == 404:
+            print("Inventory item not found.")
             return
 
-        for item in items:
+        response.raise_for_status()
 
-            print("-" * 40)
+        data = response.json()
 
-            print(f"ID: {item['id']}")
-            print(f"Name: {item['name']}")
-            print(f"Quantity: {item['quantity']}")
-            print(f"Price: KES {item['price']}")
+        # Handle either a direct item or an item wrapped in a response
+        item = data.get("item", data)
+
+        print("\n--- INVENTORY ITEM DETAILS ---")
+        print(f"ID: {item['id']}")
+        print(f"Name: {item['name']}")
+        print(f"Barcode: {item.get('barcode') or 'N/A'}")
+        print(f"Category: {item.get('category') or 'N/A'}")
+        print(f"Quantity: {item['quantity']}")
+        print(f"Price: KSh {item['price']:,.2f}")
+        print(f"Description: {item.get('description') or 'N/A'}")
+
+    except ValueError:
+        print("Please enter a valid numeric item ID.")
 
     except requests.RequestException as error:
-        print("Unable to retrieve inventory:", error)
+        print("Unable to retrieve inventory item:", error)
+
+
 
 
 # Updating Inventory
@@ -311,7 +326,7 @@ def main():
             view_inventory()
 
         elif choice == "3":
-            view_item()
+            view_inventory_item()
 
         elif choice == "4":
             update_inventory()
