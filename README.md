@@ -58,6 +58,7 @@ flask --app run.py db upgrade
 # Running the Application
 Start the Flask development server:
   python3 run.py
+  python -m app.cli
 
 # API Endpoints
 1. POST  /api/inventory        Add a new product
